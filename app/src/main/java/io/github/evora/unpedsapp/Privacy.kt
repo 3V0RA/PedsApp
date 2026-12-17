@@ -84,6 +84,26 @@ object Privacy {
 })();
 """
 
+    /**
+     * Stile aggiunto alle pagine del forum: nasconde le icone di notifiche e messaggi
+     * dell'intestazione, già presenti nella barra in basso dell'app.
+     */
+    const val FORUM_CSS_JS = """
+(function(){
+  if (!/(^|\.)peds\.to$/.test(location.hostname)) return;
+  var id = 'unpeds-style';
+  function add(){
+    if (document.getElementById(id)) return;
+    var s = document.createElement('style');
+    s.id = id;
+    s.textContent = '.p-navgroup-link--alerts, .p-navgroup-link--conversations { display: none !important; }';
+    (document.head || document.documentElement).appendChild(s);
+  }
+  add();
+  document.addEventListener('DOMContentLoaded', add);
+})();
+"""
+
     /** Cancella sessione, cookie, cache, cronologia e file temporanei. Da chiamare sul thread principale. */
     fun wipeAll(context: Context, web: WebView?) {
         CookieManager.getInstance().apply {

@@ -419,6 +419,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(web, Privacy.HARDENING_JS, setOf("*"))
+            WebViewCompat.addDocumentStartJavaScript(web, Privacy.FORUM_CSS_JS, setOf("*"))
             hardeningAtDocumentStart = true
         }
 
@@ -454,11 +455,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-            if (!hardeningAtDocumentStart) view.evaluateJavascript(Privacy.HARDENING_JS, null)
+            if (!hardeningAtDocumentStart) {
+                view.evaluateJavascript(Privacy.HARDENING_JS, null)
+                view.evaluateJavascript(Privacy.FORUM_CSS_JS, null)
+            }
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
             swipe.isRefreshing = false
+            if (!hardeningAtDocumentStart) view.evaluateJavascript(Privacy.FORUM_CSS_JS, null)
             syncNav(url)
             readForumPage()
         }
