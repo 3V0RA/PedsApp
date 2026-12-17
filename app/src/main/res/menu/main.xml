@@ -1,37 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item
-        android:id="@+id/action_home"
-        android:icon="@drawable/ic_home"
-        android:title="@string/menu_home"
-        app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/action_alerts"
-        android:title="@string/menu_alerts"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_messages"
-        android:title="@string/menu_messages"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_reload"
-        android:title="@string/menu_reload"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_new_identity"
-        android:title="@string/menu_new_identity"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_lock"
-        android:title="@string/menu_lock"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_settings"
-        android:title="@string/menu_settings"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_wipe_exit"
-        android:title="@string/menu_wipe_exit"
-        app:showAsAction="never" />
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/action_tor_status" android:enabled="false" android:title="@string/tor_status_connecting" />
+    <item android:id="@+id/action_reload" android:title="@string/menu_reload" />
+    <item android:id="@+id/action_new_identity" android:title="@string/menu_new_identity" />
+    <item android:id="@+id/action_lock" android:title="@string/menu_lock" />
+    <item android:id="@+id/action_settings" android:title="@string/menu_settings" />
+    <item android:id="@+id/action_wipe_exit" android:title="@string/menu_wipe_exit" />
 </menu>

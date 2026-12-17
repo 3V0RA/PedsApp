@@ -22,10 +22,14 @@
     <string name="unlock_prompt_title">Sblocca UnPedsApp</string>
     <string name="unlock_prompt_subtitle">Usa impronta, volto o PIN del telefono</string>
 
+    <!-- Barra in basso -->
+    <string name="nav_home">Home</string>
+    <string name="nav_new">Novità</string>
+    <string name="nav_alerts">Notifiche</string>
+    <string name="nav_messages">Messaggi</string>
+    <string name="nav_menu">Menu</string>
+
     <!-- Menu -->
-    <string name="menu_home">Home</string>
-    <string name="menu_alerts">Notifiche del forum</string>
-    <string name="menu_messages">Messaggi privati</string>
     <string name="menu_reload">Ricarica</string>
     <string name="menu_new_identity">Nuova identità Tor</string>
     <string name="menu_lock">Blocca ora</string>

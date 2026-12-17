@@ -8,7 +8,9 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.view.Menu
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.os.Build
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
@@ -32,10 +34,17 @@ import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
+import androidx.appcompat.widget.PopupMenu
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.isVisible
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -57,7 +66,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var web: SecureWebView
     private lateinit var swipe: SwipeRefreshLayout
-    private lateinit var toolbar: Toolbar
+    private lateinit var bottomNav: BottomNavigationView
+    private lateinit var root: View
+    private var torLabel = R.string.tor_status_connecting
+    private var syncingNav = false
     private lateinit var pageProgress: ProgressBar
     private lateinit var torOverlay: View
     private lateinit var torStatus: TextView
@@ -81,10 +93,13 @@ class MainActivity : AppCompatActivity() {
         // Niente screenshot e contenuto nascosto nell'elenco delle app recenti.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_main)
-        findViewById<View>(R.id.root).applySystemInsets()
+        root = findViewById(R.id.root)
+        bottomNav = findViewById(R.id.bottomNav)
+        setupFullScreen()
+        setupBottomNav()
+        PreferenceManager.getDefaultSharedPreferences(this).getInt(Prefs.BAR_COLOR, 0)
+            .takeIf { it != 0 }?.let { applyBarColor(it) }
 
-        toolbar = findViewById(R.id.toolbar)
-        setSupportActionBar(toolbar)
         web = findViewById(R.id.web)
         swipe = findViewById(R.id.swipe)
         pageProgress = findViewById(R.id.pageProgress)
@@ -115,6 +130,161 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 TorManager.state.collect { render(it) }
             }
+        }
+        // XenForo aggiorna i contatori senza ricaricare la pagina: li rileggo ogni 30 secondi.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (isActive) {
+                    delay(30_000)
+                    readForumPage()
+                }
+            }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideStatusBar()
+    }
+
+    // ---- Schermo intero e barra in basso ----
+
+    private fun setupFullScreen() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= 28) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        hideStatusBar()
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            // Con la tastiera aperta la barra in basso sparisce per lasciare spazio al testo.
+            bottomNav.isVisible = !imeVisible
+            v.setPadding(bars.left, bars.top, bars.right, if (imeVisible) ime.bottom else bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    private fun hideStatusBar() {
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.statusBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
+    private fun setupBottomNav() {
+        bottomNav.setOnItemSelectedListener { item ->
+            if (item.itemId == R.id.nav_menu) {
+                showMenu()
+                return@setOnItemSelectedListener false
+            }
+            if (!syncingNav) navigate(item.itemId)
+            true
+        }
+        bottomNav.setOnItemReselectedListener { item ->
+            if (item.itemId == R.id.nav_menu) showMenu() else navigate(item.itemId)
+        }
+        updateTorBadge()
+    }
+
+    private fun navigate(itemId: Int) {
+        when (itemId) {
+            R.id.nav_home -> open("")
+            R.id.nav_new -> open("whats-new/")
+            R.id.nav_alerts -> open("account/alerts")
+            R.id.nav_messages -> open("conversations/")
+        }
+    }
+
+    /** Evidenzia la voce giusta quando ci si sposta cliccando i link del forum. */
+    private fun syncNav(url: String?) {
+        val path = url?.let { Uri.parse(it).path }?.trimStart('/') ?: return
+        val id = when {
+            path.isEmpty() || path == "forums/" -> R.id.nav_home
+            path.startsWith("whats-new") -> R.id.nav_new
+            path.startsWith("account/alerts") -> R.id.nav_alerts
+            path.startsWith("conversations") -> R.id.nav_messages
+            else -> return
+        }
+        if (bottomNav.selectedItemId != id) {
+            syncingNav = true
+            bottomNav.selectedItemId = id
+            syncingNav = false
+        }
+    }
+
+    private fun readForumPage() {
+        if (appliedPort < 0 || !Privacy.isForumHost(Uri.parse(web.url ?: return).host)) return
+        web.evaluateJavascript(ForumPage.SCRIPT) { result ->
+            val info = ForumPage.parse(result) ?: return@evaluateJavascript
+            setCount(R.id.nav_alerts, info.alerts)
+            setCount(R.id.nav_messages, info.conversations)
+            val prefs = PreferenceManager.getDefaultSharedPreferences(this)
+            val edit = prefs.edit()
+            // Ciò che hai già visto nell'app non genera di nuovo una notifica.
+            if (info.alerts >= 0) edit.putInt(Prefs.LAST_ALERTS, info.alerts)
+            if (info.conversations >= 0) edit.putInt(Prefs.LAST_CONVS, info.conversations)
+            info.barColor?.let {
+                edit.putInt(Prefs.BAR_COLOR, it)
+                applyBarColor(it)
+            }
+            edit.apply()
+        }
+    }
+
+    private fun setCount(itemId: Int, count: Int) {
+        if (count > 0) {
+            bottomNav.getOrCreateBadge(itemId).apply {
+                number = count
+                isVisible = true
+            }
+        } else {
+            bottomNav.removeBadge(itemId)
+        }
+    }
+
+    /** Pallino sul Menu: verde Tor collegato, arancione in connessione, rosso errore. */
+    private fun updateTorBadge() {
+        val color = when (torLabel) {
+            R.string.tor_status_on -> Color.parseColor("#3DDC97")
+            R.string.tor_status_connecting -> Color.parseColor("#FFB300")
+            else -> Color.parseColor("#E53935")
+        }
+        bottomNav.getOrCreateBadge(R.id.nav_menu).apply {
+            clearNumber()
+            backgroundColor = color
+            isVisible = true
+        }
+    }
+
+    private fun applyBarColor(color: Int) {
+        val light = ForumPage.isLight(color)
+        val on = if (light) Color.BLACK else Color.WHITE
+        val muted = Color.argb(150, Color.red(on), Color.green(on), Color.blue(on))
+        val tint = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(on, muted)
+        )
+        bottomNav.setBackgroundColor(color)
+        bottomNav.itemIconTintList = tint
+        bottomNav.itemTextColor = tint
+        root.setBackgroundColor(color)
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = light
+    }
+
+    private fun showMenu() {
+        val anchor = bottomNav.findViewById<View>(R.id.nav_menu) ?: bottomNav
+        PopupMenu(this, anchor).apply {
+            menuInflater.inflate(R.menu.main, menu)
+            menu.findItem(R.id.action_tor_status)?.title = getString(torLabel)
+            setOnMenuItemClickListener { onMenuAction(it) }
+            show()
         }
     }
 
@@ -159,24 +329,30 @@ class MainActivity : AppCompatActivity() {
     private fun render(state: TorManager.State) {
         when (state) {
             is TorManager.State.Starting -> {
-                toolbar.subtitle = getString(R.string.tor_status_connecting)
+                setTor(R.string.tor_status_connecting)
                 if (appliedPort < 0) {
                     showTorOverlay(getString(R.string.tor_connecting, state.progress), state.progress, false)
                 }
             }
             is TorManager.State.Ready -> {
-                toolbar.subtitle = getString(R.string.tor_status_on)
+                setTor(R.string.tor_status_on)
                 if (appliedPort != state.httpPort) applyProxy(state.httpPort)
             }
             is TorManager.State.Error -> {
-                toolbar.subtitle = getString(R.string.tor_status_off)
+                setTor(R.string.tor_status_off)
                 appliedPort = -1
                 showTorOverlay(
                     getString(if (state.timeout) R.string.tor_timeout else R.string.tor_error), 0, true
                 )
             }
-            TorManager.State.Off -> toolbar.subtitle = getString(R.string.tor_status_off)
+            TorManager.State.Off -> setTor(R.string.tor_status_off)
         }
+    }
+
+    private fun setTor(label: Int) {
+        if (torLabel == label) return
+        torLabel = label
+        updateTorBadge()
     }
 
     private fun showTorOverlay(text: String, progress: Int, error: Boolean) {
@@ -283,6 +459,8 @@ class MainActivity : AppCompatActivity() {
 
         override fun onPageFinished(view: WebView, url: String?) {
             swipe.isRefreshing = false
+            syncNav(url)
+            readForumPage()
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -380,16 +558,8 @@ class MainActivity : AppCompatActivity() {
 
     // ---- Menu ----
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.main, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+    private fun onMenuAction(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.action_home -> open("")
-            R.id.action_alerts -> open("account/alerts")
-            R.id.action_messages -> open("conversations/")
             R.id.action_reload -> if (appliedPort > 0) web.reload()
             R.id.action_new_identity -> lifecycleScope.launch {
                 val ok = TorManager.newIdentity()
@@ -417,7 +587,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
-            else -> return super.onOptionsItemSelected(item)
+            else -> return false
         }
         return true
     }

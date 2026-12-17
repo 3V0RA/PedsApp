@@ -19,6 +19,7 @@ object Prefs {
     const val USER_AGENT = "user_agent"
     const val LAST_ALERTS = "last_alerts"
     const val LAST_CONVS = "last_convs"
+    const val BAR_COLOR = "bar_color"
 }
 
 object Privacy {
