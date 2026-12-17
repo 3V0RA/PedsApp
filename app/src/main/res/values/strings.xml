@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UnPedsApp</string>
+    <string name="label_notes">Note</string>
+
+    <!-- Tor -->
+    <string name="tor_connecting">Connessione alla rete Tor… %1$d%%</string>
+    <string name="tor_connecting_hint">Il tuo indirizzo IP resta nascosto. La prima connessione può richiedere fino a un minuto.</string>
+    <string name="tor_status_connecting">Tor: connessione…</string>
+    <string name="tor_status_on">Tor: connesso</string>
+    <string name="tor_status_off">Tor: non connesso</string>
+    <string name="tor_error">Impossibile collegarsi a Tor. Per sicurezza l\'app non si collega senza Tor.</string>
+    <string name="tor_timeout">Tor non riesce a collegarsi. La rete che usi potrebbe bloccare Tor: prova con un\'altra connessione (Wi-Fi o dati).</string>
+    <string name="retry">Riprova</string>
+    <string name="webview_too_old">Il WebView del telefono è troppo vecchio per usare Tor. Aggiorna \"Android System WebView\" e riapri l\'app. Per sicurezza l\'app non si collega senza Tor.</string>
+    <string name="new_identity_ok">Nuova identità Tor richiesta</string>
+    <string name="new_identity_fail">Tor non è ancora pronto</string>
+
+    <!-- Lock -->
+    <string name="locked_title">UnPedsApp è bloccata</string>
+    <string name="unlock">Sblocca</string>
+    <string name="unlock_prompt_title">Sblocca UnPedsApp</string>
+    <string name="unlock_prompt_subtitle">Usa impronta, volto o PIN del telefono</string>
+
+    <!-- Menu -->
+    <string name="menu_home">Home</string>
+    <string name="menu_alerts">Notifiche del forum</string>
+    <string name="menu_messages">Messaggi privati</string>
+    <string name="menu_reload">Ricarica</string>
+    <string name="menu_new_identity">Nuova identità Tor</string>
+    <string name="menu_lock">Blocca ora</string>
+    <string name="menu_settings">Impostazioni</string>
+    <string name="menu_wipe_exit">Esci e cancella tutto</string>
+
+    <!-- Link esterni e varie -->
+    <string name="external_title">Link esterno</string>
+    <string name="external_message">%1$s\n\nSe lo apri in un\'altra app esci dalla protezione Tor e il sito vedrà il tuo indirizzo IP.</string>
+    <string name="external_open">Apri fuori da Tor</string>
+    <string name="external_copy">Copia link</string>
+    <string name="link_copied">Link copiato</string>
+    <string name="cancel">Annulla</string>
+    <string name="no_app">Nessuna app può aprire questo link</string>
+    <string name="network_error">Errore di rete. Tira giù la pagina per ricaricare.</string>
+    <string name="downloads_disabled">I download sono disattivati per proteggere la privacy</string>
+    <string name="wipe_confirm_title">Cancellare tutto?</string>
+    <string name="wipe_confirm_message">Verranno cancellati sessione, cookie, cache e cronologia. Dovrai accedere di nuovo al forum.</string>
+    <string name="wipe_done">Dati cancellati</string>
+    <string name="wipe">Cancella</string>
+
+    <!-- Impostazioni -->
+    <string name="cat_security">Sicurezza</string>
+    <string name="cat_privacy">Privacy</string>
+    <string name="cat_notifications">Notifiche</string>
+    <string name="cat_look">Aspetto</string>
+    <string name="cat_info">Informazioni</string>
+    <string name="pref_lock">Blocco con impronta o PIN</string>
+    <string name="pref_lock_summary">Chiede lo sblocco ogni volta che torni nell\'app</string>
+    <string name="lock_unavailable">Imposta prima un blocco schermo sul telefono</string>
+    <string name="pref_clear_exit">Cancella tutto alla chiusura</string>
+    <string name="pref_clear_exit_summary">Alla chiusura cancella sessione, cookie e cache. Dovrai accedere ogni volta e le notifiche non funzioneranno.</string>
+    <string name="pref_block_external">Blocca i contenuti esterni</string>
+    <string name="pref_block_external_summary">Carica solo ciò che arriva da peds.to (alcune immagini incorporate non si vedranno). I tracker sono sempre bloccati.</string>
+    <string name="pref_new_identity">Nuova identità Tor</string>
+    <string name="pref_new_identity_summary">Usa un nuovo percorso nella rete Tor per i prossimi collegamenti</string>
+    <string name="pref_wipe">Cancella tutti i dati</string>
+    <string name="pref_wipe_summary">Sessione, cookie, cache e cronologia</string>
+    <string name="pref_notifications">Notifiche di risposte e messaggi</string>
+    <string name="pref_notifications_summary">Controlla il forum tramite Tor a intervalli regolari. Serve l\'accesso con \"Resta collegato\".</string>
+    <string name="pref_interval">Frequenza del controllo</string>
+    <string name="pref_icon">Icona dell\'app</string>
+    <string name="pref_source">Codice sorgente</string>
+    <string name="about_summary">Versione %1$s · App non ufficiale, non affiliata a peds.to</string>
+    <string name="icon_changed">Icona cambiata. Il launcher può impiegare qualche secondo ad aggiornarla.</string>
+    <string name="notif_permission_denied">Senza il permesso le notifiche non possono essere mostrate</string>
+
+    <!-- Notifiche -->
+    <string name="channel_name">Attività del forum</string>
+    <string name="notif_public">Nuove attività</string>
+    <plurals name="n_alerts">
+        <item quantity="one">%d notifica</item>
+        <item quantity="other">%d notifiche</item>
+    </plurals>
+    <plurals name="n_messages">
+        <item quantity="one">%d messaggio non letto</item>
+        <item quantity="other">%d messaggi non letti</item>
+    </plurals>
+
+    <string-array name="interval_entries">
+        <item>Ogni 15 minuti</item>
+        <item>Ogni 30 minuti</item>
+        <item>Ogni ora</item>
+        <item>Ogni 3 ore</item>
+    </string-array>
+    <string-array name="interval_values" translatable="false">
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>180</item>
+    </string-array>
+
+    <string-array name="icon_entries">
+        <item>Predefinita</item>
+        <item>Scura</item>
+        <item>Minimal</item>
+        <item>Discreta (\"Note\")</item>
+    </string-array>
+    <string-array name="icon_values" translatable="false">
+        <item>default</item>
+        <item>dark</item>
+        <item>minimal</item>
+        <item>notes</item>
+    </string-array>
+</resources>

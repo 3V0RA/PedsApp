@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#1E2140</color>
+    <color name="brand_dark">#14162B</color>
+    <color name="accent">#3DDC97</color>
+    <color name="white">#FFFFFF</color>
+    <color name="text_on_brand_muted">#B8BCD9</color>
+
+    <color name="ic_bg_default">#1E2140</color>
+    <color name="ic_bg_dark">#000000</color>
+    <color name="ic_bg_minimal">#F2F2F2</color>
+    <color name="ic_bg_notes">#F7C948</color>
+</resources>

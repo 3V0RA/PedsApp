@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="@string/cat_security" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="lock_enabled"
+            app:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_lock"
+            app:summary="@string/pref_lock_summary" />
+        <SwitchPreferenceCompat
+            app:key="clear_on_exit"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_clear_exit"
+            app:summary="@string/pref_clear_exit_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/cat_privacy" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="block_external"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_block_external"
+            app:summary="@string/pref_block_external_summary" />
+        <Preference
+            app:key="new_identity"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_new_identity"
+            app:summary="@string/pref_new_identity_summary" />
+        <Preference
+            app:key="wipe"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_wipe"
+            app:summary="@string/pref_wipe_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/cat_notifications" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            app:key="notifications"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_notifications"
+            app:summary="@string/pref_notifications_summary" />
+        <ListPreference
+            app:key="notif_interval"
+            app:defaultValue="30"
+            app:dependency="notifications"
+            app:entries="@array/interval_entries"
+            app:entryValues="@array/interval_values"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_interval"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/cat_look" app:iconSpaceReserved="false">
+        <ListPreference
+            app:key="app_icon"
+            app:defaultValue="default"
+            app:entries="@array/icon_entries"
+            app:entryValues="@array/icon_values"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_icon"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/cat_info" app:iconSpaceReserved="false">
+        <Preference
+            app:key="about"
+            app:iconSpaceReserved="false"
+            app:selectable="false"
+            app:title="@string/app_name" />
+        <Preference
+            app:key="source"
+            app:iconSpaceReserved="false"
+            app:title="@string/pref_source"
+            app:summary="github.com/3V0RA/PedsApp" />
+    </PreferenceCategory>
+</PreferenceScreen>
