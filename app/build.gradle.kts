@@ -9,7 +9,7 @@ val releaseKeystore: String? = System.getenv("KEYSTORE_FILE")
 
 android {
     namespace = "io.github.evora.unpedsapp"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "io.github.evora.unpedsapp"
