@@ -67,7 +67,7 @@ kotlin {
 }
 
 dependencies {
-    implementation("info.guardianproject:tor-android:0.4.9.18.2")
+    implementation("info.guardianproject:tor-android:0.4.9.18.1")
 
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
